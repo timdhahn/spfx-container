@@ -9,11 +9,20 @@ services:
       - "35729:35729"
     volumes:
       - .:/usr/app
-      # Create an anonymous volume for node_modules to avoid host-OS conflicts
-      - /usr/app/node_modules
+      # Project-specific node_modules volume (do not share across projects)
+      - spfx-node-modules:/usr/app/node_modules
+      # Shared pnpm store volume across projects (safe to share)
+      - pnpm-store:/root/.pnpm-store
       # Mount the user's home .gcb directory to trust the developer certificate
       # May need to adjust based on where certs are generated
       - ${USERPROFILE}/.gcb:/root/.gcb
     environment:
       - NODE_ENV=development
+      - PNPM_STORE_DIR=/root/.pnpm-store
     command: sh -c "tail -f /dev/null"
+
+volumes:
+  spfx-node-modules:
+    # Keep node_modules isolated per project to avoid conflicts
+  pnpm-store:
+    # Shared across projects to speed up installs

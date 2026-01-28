@@ -1,77 +1,104 @@
 # spfx-container
 
-## Summary
+## Purpose
 
-Short summary on functionality and used technologies.
+Containerized SharePoint Framework (SPFx) development using Docker + WSL2, with a Dev Container for VS Code.
 
-[picture of the solution in action, if possible]
+## Project setup
 
-## Used SharePoint Framework Version
+- `Dockerfile` builds a Node 22 image with `pnpm` and runs the SPFx dev server.
+- `docker-compose.yml` wires ports, volumes, and environment for local dev.
+- `.devcontainer/devcontainer.json` uses the compose file so VS Code can attach a full dev environment.
 
-![version](https://img.shields.io/badge/version-1.22.1-green.svg)
+## Prerequisites (Windows + WSL2)
 
-## Applies to
+- Windows 11/10 with WSL2 enabled.
+- Docker Desktop with WSL2 integration enabled for your distro.
+- VS Code with the "Dev Containers" extension.
 
-- [SharePoint Framework](https://aka.ms/spfx)
-- [Microsoft 365 tenant](https://docs.microsoft.com/sharepoint/dev/spfx/set-up-your-developer-tenant)
+Optional but recommended:
+- Git in WSL.
+- Node tooling on the host only if you want to run outside containers.
 
-> Get your own free development tenant by subscribing to [Microsoft 365 developer program](http://aka.ms/o365devprogram)
+## WSL2 + Docker workflow
 
-## Prerequisites
+Recommended layout:
 
-> Any special pre-requisites?
+1. Clone the repo inside your WSL2 filesystem (e.g. `~/code/spfx-container`).
+2. Open that folder in VS Code using the WSL extension (Remote - WSL).
+3. Reopen in container when prompted (or run "Dev Containers: Reopen in Container").
 
-## Solution
+Why: bind mounts are faster and more reliable when the source is inside WSL rather than on `C:\`.
 
-| Solution    | Author(s)                                               |
-| ----------- | ------------------------------------------------------- |
-| folder name | Author details (name, company, twitter alias with link) |
+## Dev Container usage
 
-## Version history
+This repo is set up for VS Code Dev Containers:
 
-| Version | Date             | Comments        |
-| ------- | ---------------- | --------------- |
-| 1.1     | March 10, 2021   | Update comment  |
-| 1.0     | January 29, 2021 | Initial release |
+- `.devcontainer/devcontainer.json` points to `docker-compose.yml`.
+- The container exposes:
+  - `4321` (SPFx dev server)
+  - `35729` (live reload)
+- The container mounts the workspace and a `node_modules` volume to avoid Windows/WSL conflicts.
 
-## Disclaimer
+To start:
 
-**THIS CODE IS PROVIDED _AS IS_ WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF FITNESS FOR A PARTICULAR PURPOSE, MERCHANTABILITY, OR NON-INFRINGEMENT.**
+1. Open the repo in VS Code (from WSL path).
+2. Run "Dev Containers: Reopen in Container".
+3. In the container terminal:
+   - `npm install`
+   - `npm run start`
 
----
+## Dockerfile details
+
+`Dockerfile`:
+
+- Base image: `node:22`
+- Installs `pnpm` globally.
+- Copies `package.json` (install step is optional).
+- Copies the repo.
+- Exposes `4321` and `35729`.
+- Runs `npm run start` by default.
+
+If you want deterministic installs, add a `pnpm-lock.yaml` and update the Dockerfile to copy it and run `pnpm i --frozen-lockfile`.
+
+## docker-compose details
+
+`docker-compose.yml`:
+
+- Builds the image from `Dockerfile`.
+- Maps ports `4321` and `35729`.
+- Mounts:
+  - Workspace to `/usr/app`
+  - Anonymous volume for `/usr/app/node_modules`
+  - `${USERPROFILE}/.gcb` to `/root/.gcb` for SPFx dev certs (adjust if needed)
+- Sets `NODE_ENV=development`.
+
+To run manually without VS Code:
+
+```bash
+docker compose up --build
+```
+
+Then open:
+
+- https://localhost:4321 (SPFx dev server)
+
+## Common WSL2 issues
+
+- Slow or broken bind mounts: move the repo into WSL (`/home/<user>/...`), not `C:\`.
+- Docker Compose validation errors: ensure `docker-compose.yml` has `build` only for build options, and `image/ports/volumes/env` at the service level.
+- Missing `.gcb` directory: run SPFx cert setup in the container or adjust the mount to your cert location.
 
 ## Minimal Path to Awesome
 
-- Clone this repository
-- Ensure that you are at the solution folder
-- in the command-line run:
-  - `npm install -g @rushstack/heft`
-  - `npm install`
-  - `heft start`
+From the dev container:
 
-> Include any additional steps as needed.
-
-Other build commands can be listed using `heft --help`.
-
-## Features
-
-Description of the extension that expands upon high-level summary above.
-
-This extension illustrates the following concepts:
-
-- topic 1
-- topic 2
-- topic 3
-
-> Notice that better pictures and documentation will increase the sample usage and the value you are providing for others. Thanks for your submissions advance.
-
-> Share your web part with others through Microsoft 365 Patterns and Practices program to get visibility and exposure. More details on the community, open-source projects and other activities from http://aka.ms/m365pnp.
+```bash
+npm install
+npm run start
+```
 
 ## References
 
-- [Getting started with SharePoint Framework](https://docs.microsoft.com/sharepoint/dev/spfx/set-up-your-developer-tenant)
-- [Building for Microsoft teams](https://docs.microsoft.com/sharepoint/dev/spfx/build-for-teams-overview)
-- [Use Microsoft Graph in your solution](https://docs.microsoft.com/sharepoint/dev/spfx/web-parts/get-started/using-microsoft-graph-apis)
-- [Publish SharePoint Framework applications to the Marketplace](https://docs.microsoft.com/sharepoint/dev/spfx/publish-to-marketplace-overview)
-- [Microsoft 365 Patterns and Practices](https://aka.ms/m365pnp) - Guidance, tooling, samples and open-source controls for your Microsoft 365 development
-- [Heft Documentation](https://heft.rushstack.io/)
+- https://aka.ms/spfx
+- https://learn.microsoft.com/sharepoint/dev/spfx/set-up-your-developer-tenant

@@ -1,6 +1,6 @@
 FROM node:22
 
-RUN npm install -g pnpm
+RUN npm install -g pnpm @rushstack/heft yo @microsoft/generator-sharepoint@1.22.1
 
 WORKDIR /usr/app
 
