@@ -1,0 +1,19 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "useGulp": false,
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "24.13.0",
+    "sdksVersions": {},
+    "version": "1.22.1",
+    "libraryName": "spfx-container",
+    "libraryId": "5da876f3-755f-4f60-bd4b-0442aafbfdd3",
+    "environment": "spo",
+    "packageManager": "pnpm",
+    "solutionName": "spfx-container",
+    "solutionShortDescription": "spfx-container description",
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "componentType": "webpart"
+  }
+}

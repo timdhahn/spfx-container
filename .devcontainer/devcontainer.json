@@ -1,0 +1,20 @@
+{
+    "name": "SPFx",
+    "dockerComposeFile": "../docker-compose.yml",
+    "service": "spfx",
+    "workspaceFolder": "/usr/app",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.vscode-typescript-tslint-plugin",
+                "esbenp.prettier-vscode",
+                "dbaeumer.vscode-eslint",
+                "ms-azuretools.vscode-docker",
+                "ms-vscode-remote.remote-containers"
+            ]
+        }
+    },
+    "remoteUser": "root",
+    "shutdownAction": "stopCompose"
+    
+}

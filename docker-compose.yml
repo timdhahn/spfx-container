@@ -1,0 +1,19 @@
+version: '3.8'
+services:
+  spfx:
+    build:
+      context: .
+    image: spfx
+    ports:
+      - "4321:4321"
+      - "35729:35729"
+    volumes:
+      - .:/usr/app
+      # Create an anonymous volume for node_modules to avoid host-OS conflicts
+      - /usr/app/node_modules
+      # Mount the user's home .gcb directory to trust the developer certificate
+      # May need to adjust based on where certs are generated
+      - ${USERPROFILE}/.gcb:/root/.gcb
+    environment:
+      - NODE_ENV=development
+    command: sh -c "tail -f /dev/null"
